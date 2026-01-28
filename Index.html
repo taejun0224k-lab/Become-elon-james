@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>5-Minute Timeboxing</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    background: #0f1115;
+    color: #eaeaea;
+  }
+
+  header {
+    padding: 16px 24px;
+    font-size: 20px;
+    font-weight: 600;
+    border-bottom: 1px solid #2a2d34;
+    background: #0f1115;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .container {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+  }
+
+  .time-column {
+    border-right: 1px solid #2a2d34;
+  }
+
+  .time {
+    height: 34px;
+    font-size: 12px;
+    color: #9aa0a6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid #1c1f26;
+  }
+
+  .plan-column {
+    display: grid;
+    grid-template-rows: repeat(288, 34px);
+  }
+
+  .slot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-bottom: 1px solid #1c1f26;
+    background: #3a1414;
+  }
+
+  .slot.done {
+    background: #3b3200;
+  }
+
+  .slot input[type="checkbox"] {
+    transform: scale(1.1);
+    cursor: pointer;
+  }
+
+  .text {
+    flex: 1;
+    outline: none;
+    font-size: 13px;
+  }
+
+  /* 고정 정보 박스 */
+  .floating-info {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    background: #1b1f27;
+    border: 1px solid #2a2d34;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    z-index: 100;
+    line-height: 1.4;
+  }
+
+  /* 축하 이모지 */
+  .celebrate {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 64px;
+    display: none;
+    z-index: 200;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  하루 5분 단위 타임박싱
+</header>
+
+<div class="container">
+  <div class="time-column" id="times"></div>
+  <div class="plan-column" id="plans"></div>
+</div>
+
+<div class="floating-info">
+  <div id="date"></div>
+  <div id="clock"></div>
+</div>
+
+<div class="celebrate" id="celebrate">🥳</div>
+
+<script>
+  const times = document.getElementById("times");
+  const plans = document.getElementById("plans");
+  const celebrate = document.getElementById("celebrate");
+
+  let totalSlots = 0;
+
+  for (let h = 0; h < 24; h++) {
+    for (let m = 0; m < 60; m += 5) {
+      totalSlots++;
+
+      const t = document.createElement("div");
+      t.className = "time";
+      t.textContent =
+        String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+      times.appendChild(t);
+
+      const slot = document.createElement("div");
+      slot.className = "slot";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+
+      const text = document.createElement("div");
+      text.className = "text";
+      text.contentEditable = true;
+
+      checkbox.addEventListener("change", () => {
+        slot.classList.toggle("done", checkbox.checked);
+        checkAllDone();
+      });
+
+      slot.appendChild(checkbox);
+      slot.appendChild(text);
+      plans.appendChild(slot);
+    }
+  }
+
+  function checkAllDone() {
+    const checked = document.querySelectorAll(
+      '.slot input[type="checkbox"]:checked'
+    ).length;
+
+    if (checked === totalSlots) {
+      celebrate.style.display = "block";
+      setTimeout(() => {
+        celebrate.style.display = "none";
+      }, 2000);
+    }
+  }
+
+  // 날짜 & 실시간 시계
+  function updateTime() {
+    const now = new Date();
+    document.getElementById("date").textContent =
+      now.getFullYear() + "-" +
+      String(now.getMonth() + 1).padStart(2, "0") + "-" +
+      String(now.getDate()).padStart(2, "0");
+
+    document.getElementById("clock").textContent =
+      String(now.getHours()).padStart(2, "0") + ":" +
+      String(now.getMinutes()).padStart(2, "0");
+  }
+
+  updateTime();
+  setInterval(updateTime, 1000);
+</script>
+
+</body>
+</html>
